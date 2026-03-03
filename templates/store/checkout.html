@@ -1,0 +1,171 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Оформление заказа - 3DPrintShop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%); 
+            color: white; min-height: 100vh; 
+        }
+        .header { 
+            background: rgba(255,255,255,0.05); backdrop-filter: blur(20px); 
+            padding: 20px 0; position: sticky; top: 0; z-index: 100; 
+            border-bottom: 1px solid rgba(255,255,255,0.1); 
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .nav { display: flex; justify-content: space-between; align-items: center; }
+        .logo { 
+            font-size: 28px; font-weight: 800; 
+            background: linear-gradient(45deg, #00d4ff, #7b68ee); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+        }
+        .back-cart { 
+            background: linear-gradient(45deg, #6c757d, #495057); 
+            color: white; padding: 12px 24px; border-radius: 25px; 
+            text-decoration: none; font-weight: 600; transition: all 0.3s; 
+        }
+        .back-cart:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(108,117,125,0.4); }
+        
+        .checkout-container { 
+            background: rgba(255,255,255,0.08); backdrop-filter: blur(30px); 
+            border-radius: 30px; margin: 40px 0; padding: 40px; 
+            border: 1px solid rgba(255,255,255,0.1); 
+        }
+        .checkout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        @media (max-width: 768px) { .checkout-grid { grid-template-columns: 1fr; } }
+        
+        .cart-summary, .order-form { 
+            background: rgba(255,255,255,0.05); border-radius: 20px; 
+            padding: 30px; border: 1px solid rgba(255,255,255,0.1); 
+        }
+        .cart-title { font-size: 28px; font-weight: 800; margin-bottom: 30px; color: #00d4ff; }
+        .form-title { font-size: 28px; font-weight: 800; margin-bottom: 30px; color: #7b68ee; }
+        .cart-item { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.1); 
+        }
+        .cart-item:last-child { border-bottom: none; }
+        .item-details h4 { font-size: 18px; font-weight: 600; margin-bottom: 5px; }
+        .item-price { font-size: 20px; font-weight: 700; color: #ff6b6b; }
+        
+        .form-group { margin-bottom: 25px; }
+        .form-label { display: block; font-size: 16px; font-weight: 600; margin-bottom: 8px; color: rgba(255,255,255,0.9); }
+        input, textarea {
+            width: 100%; padding: 18px 20px; border: none; border-radius: 15px; 
+            background: rgba(255,255,255,0.9); font-size: 16px; font-weight: 500; 
+            color: #2c3e50; transition: all 0.3s;
+        }
+        input:focus, textarea:focus {
+            outline: none; box-shadow: 0 0 0 3px rgba(0,212,255,0.3); 
+            background: white; transform: translateY(-2px);
+        }
+        textarea { resize: vertical; min-height: 100px; }
+        
+        .submit-btn { 
+            width: 100%; background: linear-gradient(45deg, #28a745, #20c997); 
+            color: white; padding: 20px; border: none; border-radius: 20px; 
+            font-size: 20px; font-weight: 800; cursor: pointer; transition: all 0.3s; 
+            margin-top: 20px;
+        }
+        .submit-btn:hover { 
+            transform: translateY(-3px); box-shadow: 0 20px 40px rgba(40,167,69,0.4); 
+        }
+        .total-section { 
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e); 
+            padding: 25px; border-radius: 20px; margin-top: 30px; text-align: center; 
+        }
+        .total-price { font-size: 36px; font-weight: 800; color: white; }
+        .messages { padding: 20px; margin: 20px 0; border-radius: 15px; text-align: center; }
+        .messages.success { background: rgba(40,167,69,0.2); border: 1px solid rgba(40,167,69,0.5); }
+        .messages.error { background: rgba(220,53,69,0.2); border: 1px solid rgba(220,53,69,0.5); }
+    </style>
+</head>
+<body>
+    {% if messages %}
+        {% for message in messages %}
+        <div class="messages {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+               <a href="{% url 'store:catalog' %}"><div class="logo">3DPrintShop</div></a>
+               <a href="{% url 'store:cart' %}" class="back-cart">← Назад в корзину</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="checkout-container">
+            <div class="checkout-grid">
+                <!-- КОРЗИНА -->
+                <div class="cart-summary">
+                    <h2 class="cart-title">🛒 Ваша корзина ({{ cart.count }})</h2>
+                    {% for item in cart %}
+                    <div class="cart-item">
+                        <div class="item-details">
+                            <h4>{{ item.product.name }}</h4>
+                            <div style="font-size: 14px; opacity: 0.8;">
+                                {{ item.quantity }} × {{ item.price|floatformat:0|intcomma }}₽
+                            </div>
+                        </div>
+                        <div class="item-price">{{ item.total_price|floatformat:0|intcomma }}₽</div>
+                    </div>
+                    {% empty %}
+                    <p style="text-align: center; opacity: 0.7; padding: 40px;">Корзина пуста</p>
+                    {% endfor %}
+                    
+                    {% if cart.count > 0 %}
+                    <div class="total-section">
+                        <div style="font-size: 18px; opacity: 0.9; margin-bottom: 10px;">Итого:</div>
+                        <div class="total-price">{{ total_price|floatformat:0|intcomma }}₽</div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- ФОРМА -->
+                <div class="order-form">
+                    <h2 class="form-title">📋 Данные для доставки</h2>
+                    
+                    {% if cart.count > 0 %}
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label class="form-label">👤 Имя *</label>
+                            <input type="text" name="client_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">📞 Телефон *</label>
+                            <input type="tel" name="phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">✉️ Email *</label>
+                            <input type="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">🏙️ Город *</label>
+                            <input type="text" name="city" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">📝 Комментарий</label>
+                            <textarea name="comment"></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn">✅ ОФОРМИТЬ ЗАКАЗ</button>
+                    </form>
+                    {% else %}
+                    <div style="text-align: center; padding: 40px;">
+                        <a href="{% url 'catalog' %}" class="back-cart">🛒 Добавить товары</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

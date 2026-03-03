@@ -1,0 +1,160 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>✅ Заказ оформлен - 3DPrintShop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%); 
+            color: white; min-height: 100vh; 
+        }
+        .header { 
+            background: rgba(255,255,255,0.05); backdrop-filter: blur(20px); 
+            padding: 20px 0; position: sticky; top: 0; z-index: 100; 
+            border-bottom: 1px solid rgba(255,255,255,0.1); 
+        }
+        .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+        .nav { display: flex; justify-content: space-between; align-items: center; }
+        .logo { 
+            font-size: 28px; font-weight: 800; 
+            background: linear-gradient(45deg, #00d4ff, #7b68ee); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+        }
+        
+        .success-hero { 
+            background: linear-gradient(135deg, rgba(40,167,69,0.3), rgba(46,204,113,0.2)); 
+            padding: 100px 0; text-align: center; border-radius: 30px; margin: 40px 0; 
+            border: 2px solid rgba(40,167,69,0.5);
+        }
+        .success-icon { 
+            font-size: 120px; margin-bottom: 30px; animation: bounce 2s infinite; 
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+        .success-title { 
+            font-size: 48px; font-weight: 800; margin-bottom: 20px; 
+            background: linear-gradient(45deg, #28a745, #20c997); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .order-number { 
+            font-size: 36px; font-weight: 700; color: #00d4ff; 
+            background: rgba(0,212,255,0.1); padding: 15px 30px; 
+            border-radius: 20px; display: inline-block; margin: 20px 0;
+        }
+        
+        .order-details { 
+            background: rgba(255,255,255,0.08); backdrop-filter: blur(20px); 
+            border-radius: 25px; padding: 40px; margin: 40px 0; 
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .detail-row { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.1); 
+        }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { font-size: 18px; opacity: 0.9; }
+        .detail-value { font-size: 20px; font-weight: 700; color: #00d4ff; }
+        .total-final { 
+            font-size: 36px; font-weight: 800; color: #ff6b6b; 
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        
+        .action-buttons { 
+            display: flex; gap: 20px; justify-content: center; margin-top: 40px; 
+        }
+        .btn { 
+            padding: 18px 40px; border-radius: 25px; text-decoration: none; 
+            font-weight: 700; font-size: 18px; transition: all 0.3s; 
+            display: inline-flex; align-items: center; gap: 10px;
+        }
+        .btn-primary { 
+            background: linear-gradient(45deg, #00d4ff, #7b68ee); color: white; 
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(0,212,255,0.4); }
+        .btn-secondary { 
+            background: rgba(255,255,255,0.1); color: white; 
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .btn-secondary:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
+        
+        @media (max-width: 768px) {
+            .action-buttons { flex-direction: column; }
+            .success-title { font-size: 36px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="{% url 'store:catalog' %}"><div class="logo">3DPrintShop</div></a>
+
+                <a href="{% url 'store:catalog' %}" class="btn btn-secondary" style="padding: 12px 24px; font-size: 16px;">← Продолжить покупки</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="success-hero">
+            <div class="success-icon">✅</div>
+            <h1 class="success-title">Заказ успешно оформлен!</h1>
+            <div class="order-number">Заказ №{{ order.id }}</div>
+            <p style="font-size: 22px; opacity: 0.9; max-width: 600px; margin: 0 auto;">
+                Мы свяжемся с вами в ближайшее время по указанному телефону
+            </p>
+        </div>
+
+        <div class="order-details">
+            <h2 style="font-size: 28px; margin-bottom: 30px; text-align: center;">📋 Детали заказа</h2>
+            
+            <div class="detail-row">
+                <span class="detail-label">👤 Клиент:</span>
+                <span class="detail-value">{{ order.client_name }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">📞 Телефон:</span>
+                <span class="detail-value">{{ order.phone }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">✉️ Email:</span>
+                <span class="detail-value">{{ order.email }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">🏙️ Город:</span>
+                <span class="detail-value">{{ order.city }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">📅 Дата:</span>
+                <span class="detail-value">{{ order.created_at|date:"d.m.Y H:i" }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="detail-label">💰 Итого:</span>
+                <span class="detail-value total-final">{{ order.total_price|floatformat:0|intcomma }}₽</span>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+           <a href="{% url 'store:catalog' %}" class="btn btn-primary">
+
+                🛒 Продолжить покупки
+            </a>
+            <a href="{% url 'store:my_orders' %}" class="btn btn-secondary">
+                📋 Мои заказы
+            </a>
+        </div>
+    </div>
+</body>
+</html>

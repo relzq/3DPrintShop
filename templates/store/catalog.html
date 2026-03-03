@@ -1,0 +1,326 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>3DPrintShop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%); 
+            color: white; overflow-x: hidden; 
+        }
+        .header { 
+            background: rgba(255,255,255,0.05); backdrop-filter: blur(20px); 
+            padding: 20px 0; position: sticky; top: 0; z-index: 100; 
+            border-bottom: 1px solid rgba(255,255,255,0.1); 
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+        .nav { display: flex; justify-content: space-between; align-items: center; }
+        .logo { 
+            font-size: 28px; font-weight: 800; 
+            background: linear-gradient(45deg, #00d4ff, #7b68ee); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+        }
+        .cart-badge { 
+            position: relative; background: linear-gradient(45deg, #ff6b6b, #ff8e8e); 
+            color: white; padding: 15px 25px; border-radius: 50px; 
+            text-decoration: none; font-weight: 600; box-shadow: 0 10px 30px rgba(255,107,107,0.4); 
+            transition: all 0.3s; 
+        }
+        .cart-badge:hover { transform: scale(1.05); box-shadow: 0 15px 40px rgba(255,107,107,0.6); }
+        .cart-count { 
+            position: absolute; top: -8px; right: -8px; background: #ff4757; 
+            width: 28px; height: 28px; border-radius: 50%; font-size: 14px; 
+            font-weight: 700; display: flex; align-items: center; justify-content: center; 
+        }
+        .hero { background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(123,104,238,0.2)); padding: 80px 0; text-align: center; }
+        .hero h1 { font-size: 64px; font-weight: 800; margin-bottom: 20px; }
+        .hero p { font-size: 22px; opacity: 0.9; margin-bottom: 40px; }
+        .filters { 
+            background: rgba(255,255,255,0.08); backdrop-filter: blur(30px); 
+            padding: 40px; border-radius: 30px; margin: 0 0 60px 0; 
+            border: 1px solid rgba(255,255,255,0.1); 
+        }
+        .filter-row { display: flex; gap: 25px; flex-wrap: wrap; align-items: end; }
+        .filter-group { display: flex; flex-direction: column; gap: 10px; min-width: 200px; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); }
+        .filter-label { font-size: 14px; opacity: 0.8; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; }
+        input, select { padding: 18px 25px; border: none; border-radius: 15px; background: rgba(255,255,255,0.9); font-size: 16px; font-weight: 500; color: #2c3e50; cursor: pointer; width: 100%; }
+        input:focus, select:focus { outline: none; box-shadow: 0 0 0 3px rgba(0,212,255,0.3); background: white; }
+        .btn-filter { background: linear-gradient(45deg, #00d4ff, #7b68ee); color: white; padding: 18px 40px; border-radius: 15px; font-size: 18px; font-weight: 700; border: none; cursor: pointer; }
+        .btn-filter:hover { transform: translateY(-2px); box-shadow: 0 15px 40px rgba(0,212,255,0.4); }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 30px; padding-bottom: 80px; }
+        .product { background: rgba(255,255,255,0.1); backdrop-filter: blur(20px); border-radius: 25px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); transition: all 0.4s; position: relative; }
+        .product:hover { transform: translateY(-15px); box-shadow: 0 30px 80px rgba(0,0,0,0.4); border-color: rgba(255,255,255,0.3); }
+        
+        .product-image { 
+            height: 260px; position: relative; overflow: hidden; 
+            background: rgba(255,255,255,0.05); border-radius: 20px 20px 0 0; 
+            margin: 10px; margin-bottom: 0; display: flex; align-items: center; justify-content: center;
+        }
+        .product-image img { 
+            width: 100%; height: 100%; object-fit: contain; object-position: center; 
+            transition: transform 0.3s ease; border-radius: 15px;
+        }
+        .product-image:hover img { transform: scale(1.05); }
+        .no-image { 
+            height: 260px; background: linear-gradient(45deg, rgba(0,212,255,0.2), rgba(123,104,238,0.2)); 
+            display: flex; align-items: center; justify-content: center; font-size: 80px; 
+            border-radius: 15px; width: 100%;
+        }
+        .product-info { padding: 30px; }
+        .product-name { font-size: 24px; font-weight: 700; margin-bottom: 10px; }
+        .product-category { color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 10px; text-transform: uppercase; }
+        .prices-block { margin-bottom: 25px; }
+        .old-price { font-size: 20px; color: #adb5bd; text-decoration: line-through; font-weight: 500; margin-bottom: 5px; }
+        .new-price { 
+            font-size: 36px; font-weight: 800; 
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+            margin-bottom: 8px; 
+        }
+        .new-price.only { text-align: center; margin-bottom: 0; }
+        .discount { 
+            background: linear-gradient(45deg, #28a745, #20c997); 
+            color: white; padding: 6px 12px; border-radius: 20px; font-size: 14px; 
+            font-weight: 600; display: inline-block; 
+            box-shadow: 0 4px 15px rgba(40,167,69,0.3); 
+        }
+        .add-to-cart-btn { 
+            background: linear-gradient(45deg, #00d4ff, #7b68ee) !important; 
+            color: white; border: none; padding: 18px; border-radius: 20px; 
+            font-size: 18px; font-weight: 700; cursor: pointer; transition: all 0.3s; 
+            width: 100%; margin-bottom: 10px; 
+        }
+        .add-to-cart-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 15px 40px rgba(0,212,255,0.4); }
+        .add-to-cart-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+        .btn-cart { 
+            display: block; width: 100%; color: white; padding: 18px; border: none; border-radius: 20px; 
+            font-size: 18px; font-weight: 700; cursor: pointer; transition: all 0.3s; 
+            margin-bottom: 10px; text-align: center; text-decoration: none; 
+            background: linear-gradient(45deg, #6c757d, #495057); 
+        }
+        .btn-cart:hover:not(:disabled) { transform: scale(1.02); }
+        .messages { padding: 20px; margin: 20px 0; border-radius: 15px; text-align: center; }
+        .messages.success { background: rgba(40,167,69,0.2); border: 1px solid rgba(40,167,69,0.5); }
+        .messages.error { background: rgba(220,53,69,0.2); border: 1px solid rgba(220,53,69,0.5); }
+    </style>
+</head>
+<body>
+    <!-- МЕССАДЖИ -->
+    {% if messages %}
+        {% for message in messages %}
+        <div class="messages {{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="{% url 'store:catalog' %}" class="logo">3DPrintShop</a>
+                <a href="{% url 'store:cart' %}" class="cart-badge">
+                    🛒 <span class="cart-count">{{ request.session.cart|length|default:0 }}</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>🚀 3D ПРИНТЕРЫ & ФИЛАМЕНТЫ</h1>
+            <p>Лучшее оборудование для вашего 3D печати с 2024 года</p>
+        </div>
+    </section>
+
+    <!-- ФИЛЬТРЫ С ПОИСКОМ -->
+    <section class="filters">
+        <div class="container">
+            <form method="get">
+                <div class="filter-row">
+                    <!-- ПОИСК ПО НАЗВАНИЮ -->
+                    <div class="filter-group">
+                        <div class="filter-label">🔍 Поиск по названию</div>
+                        <input type="text" name="search" value="{{ filters.search }}"
+                               placeholder="Creality Ender, Prusa, PLA Blue...">
+                    </div>
+                    
+                    <!-- КАТЕГОРИЯ -->
+                    <div class="filter-group">
+                        <div class="filter-label">📁 Категория</div>
+                        <select name="category">
+                            <option value="">Все категории</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if filters.category == cat.id|stringformat:'s' %}selected{% endif %}>
+                                {{ cat.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- ЦЕНА -->
+                    <div class="filter-group">
+                        <div class="filter-label">💰 Цена (макс)</div>
+                        <select name="price_max">
+                            <option value="">Без ограничений</option>
+                            <option value="20000" {% if filters.price_max == '20000' %}selected{% endif %}>До 20 000₽</option>
+                            <option value="50000" {% if filters.price_max == '50000' %}selected{% endif %}>До 50 000₽</option>
+                            <option value="100000" {% if filters.price_max == '100000' %}selected{% endif %}>До 100 000₽</option>
+                        </select>
+                    </div>
+                    
+                    <!-- СОРТИРОВКА -->
+                    <div class="filter-group">
+                        <div class="filter-label">🔤 Сортировка</div>
+                        <select name="sort">
+                            <option value="new" {% if filters.sort == 'new' %}selected{% endif %}>Новинки</option>
+                            <option value="price" {% if filters.sort == 'price' %}selected{% endif %}>По цене</option>
+                            <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>По цене (дорого)</option>
+                            <option value="name" {% if filters.sort == 'name' %}selected{% endif %}>По названию</option>
+                        </select>
+                    </div>
+                    
+                    <!-- КНОПКА -->
+                    <button type="submit" class="btn-filter">🔍 ПРИМЕНИТЬ ФИЛЬТРЫ</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- ТОВАРЫ -->
+    <section class="container">
+        <div class="products-grid">
+            {% for product in products %}
+            <div class="product">
+                <div class="product-image">
+                    <!-- ЗАЩИТКА: всегда показываем картинку -->
+                    {% if product.images.first and product.images.first.image %}
+                        <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}" loading="lazy">
+                    {% else %}
+                        <div class="no-image">📦</div>
+                    {% endif %}
+                </div>
+                <div class="product-info">
+                    {% if product.category %}
+                        <div class="product-category">{{ product.category.name|default:"Без категории" }}</div>
+                    {% endif %}
+                    <h3 class="product-name">{{ product.name|default:"Без названия" }}</h3>
+                    
+                    <!-- БЛОК СКИДОК -->
+                    <div class="prices-block">
+                        {% if product.old_price and product.old_price > product.price %}
+                            <div class="old-price">{{ product.old_price|floatformat:0|intcomma }}₽</div>
+                            <div class="new-price">{{ product.price|floatformat:0|intcomma }}₽</div>
+                            <div class="discount" data-old="{{ product.old_price }}" data-new="{{ product.price }}">
+                                Расчет...
+                            </div>
+                        {% else %}
+                            <div class="new-price only">{{ product.price|floatformat:0|intcomma }}₽</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- КНОПКИ -->
+                    <a href="{% url 'store:product_detail' product.id %}" class="btn-cart">👁️ Подробнее</a>
+                    <button class="add-to-cart-btn"
+                            data-product-id="{{ product.id }}"
+                            data-product-name="{{ product.name }}">
+                        🛒 В корзину
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div style="grid-column: 1/-1; text-align: center; padding: 80px; opacity: 0.7;">
+                <h2>😢 Товары не найдены</h2>
+                <p>Попробуй другие фильтры или <a href="{% url 'store:catalog' %}" style="color: #00d4ff;">очисти фильтры</a></p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- JAVASCRIPT -->
+    <script>
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // РАСЧЕТ СКИДОК
+        document.querySelectorAll('.discount').forEach(discount => {
+            const oldPrice = parseFloat(discount.dataset.old);
+            const newPrice = parseFloat(discount.dataset.new);
+            if (oldPrice && newPrice && oldPrice > newPrice) {
+                const savings = Math.round(oldPrice - newPrice);
+                const percent = Math.round((savings / oldPrice) * 100);
+                discount.innerHTML = `-${savings.toLocaleString()}₽ (-${percent}%)`;
+            }
+        });
+
+        // КОРЗИНА AJAX
+        document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const productId = this.dataset.productId;
+                const productName = this.dataset.productName;
+                const btn = this;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '✅ Добавлено!';
+                btn.style.background = 'linear-gradient(45deg, #28a745, #20c997)';
+                btn.disabled = true;
+
+                fetch(`/cart/add/${productId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: 'quantity=1'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        const cartCounter = document.querySelector('.cart-count');
+                        if (cartCounter) {
+                            cartCounter.textContent = data.cart_count;
+                        }
+                    } else {
+                        alert(data.message || 'Ошибка добавления');
+                        btn.innerHTML = originalText;
+                        btn.style.background = '';
+                        btn.disabled = false;
+                    }
+                })
+                .catch(error => {
+                    console.error('Ошибка:', error);
+                    alert('Ошибка сети');
+                    btn.innerHTML = originalText;
+                    btn.style.background = '';
+                    btn.disabled = false;
+                })
+                .finally(() => {
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.style.background = '';
+                        btn.disabled = false;
+                    }, 1500);
+                });
+            });
+        });
+    });
+    </script>
+</body>
+</html>

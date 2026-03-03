@@ -1,0 +1,340 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ product.name }} - 3DPrintShop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%); 
+            color: white; 
+        }
+        .header { 
+            background: rgba(255,255,255,0.05); 
+            backdrop-filter: blur(20px); 
+            padding: 20px 0; 
+            position: sticky; 
+            top: 0; 
+            z-index: 100; 
+            border-bottom: 1px solid rgba(255,255,255,0.1); 
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+        .nav { display: flex; justify-content: space-between; align-items: center; }
+        .logo { 
+            font-size: 28px; 
+            font-weight: 800; 
+            background: linear-gradient(45deg, #00d4ff, #7b68ee); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+        }
+        .cart-badge { 
+            position: relative; 
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e); 
+            color: white; 
+            padding: 15px 25px; 
+            border-radius: 50px; 
+            text-decoration: none; 
+            font-weight: 600; 
+            box-shadow: 0 10px 30px rgba(255,107,107,0.4); 
+        }
+        .cart-count { 
+            position: absolute; 
+            top: -8px; 
+            right: -8px; 
+            background: #ff4757; 
+            width: 28px; 
+            height: 28px; 
+            border-radius: 50%; 
+            font-size: 14px; 
+            font-weight: 700; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+        }
+        .product-hero { padding: 80px 0; }
+        .product-main { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+        
+        
+        .product-images { 
+            background: rgba(255,255,255,0.08); 
+            border-radius: 25px; 
+            padding: 30px; 
+        }
+        .main-image-container {
+            width: 100%;
+            height: 400px; 
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .main-image { 
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;  
+            height: auto; 
+            object-fit: contain; 
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .main-image:hover { transform: scale(1.02); }
+        
+        .thumbnails {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+        .thumbnail {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        .thumbnail.active,
+        .thumbnail:hover { 
+            border-color: #00d4ff; 
+            transform: scale(1.05);
+        }
+        .no-images {
+            height: 400px;
+            background: linear-gradient(45deg, #00d4ff44, #7b68ee44);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            text-align: center;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .product-info { }
+        .product-title { 
+            font-size: 42px; 
+            font-weight: 800; 
+            margin-bottom: 20px; 
+            background: linear-gradient(45deg, #00d4ff, #7b68ee); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+        }
+        .product-price { 
+            font-size: 48px; 
+            font-weight: 800; 
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            margin: 30px 0; 
+        }
+        .add-to-cart-big { 
+            width: 100%; 
+            background: linear-gradient(45deg, #28a745, #20c997); 
+            color: white; 
+            padding: 25px; 
+            border: none; 
+            border-radius: 25px; 
+            font-size: 24px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            margin-bottom: 20px; 
+        }
+        .product-short-desc { 
+            background: rgba(255,255,255,0.08); 
+            padding: 25px; 
+            border-radius: 20px; 
+            margin: 30px 0; 
+            font-size: 18px; 
+            line-height: 1.6; 
+        }
+        .product-short-desc-short { 
+            background: rgba(255,255,255,0.05); 
+            padding: 15px; 
+            border-radius: 15px; 
+            margin: 15px 0; 
+            font-size: 16px; 
+            border-left: 4px solid #00d4ff; 
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="{% url 'store:catalog' %}" class="logo">3DPrintShop</a>
+                <a href="{% url 'store:cart' %}" class="cart-badge">
+                    🛒 <span class="cart-count">0</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- PRODUCT HERO -->
+    <section class="product-hero">
+        <div class="container">
+            <div class="product-main">
+                <div class="product-images">
+                    {% if product.images.all %}
+                        <!--  ГЛАВНОЕ ФОТО В ОКОШКЕ 400px -->
+                        <div class="main-image-container">
+                            {% with product.images.first as main_image %}
+                                {% if main_image %}
+                                    <img src="{{ main_image.image.url }}" 
+                                         alt="{{ product.name }}" 
+                                         class="main-image" 
+                                         id="mainImage">
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                        
+                        <!--  МИНИАТЮРЫ ДЛЯ ПЕРЕЛИСТЫВАНИЯ -->
+                        {% if product.images.all|length > 1 %}
+                            <div class="thumbnails">
+                                {% for img in product.images.all %}
+                                    <img src="{{ img.image.url }}" 
+                                         alt="{{ product.name }}" 
+                                         class="thumbnail" 
+                                         data-full="{{ img.image.url }}"
+                                         {% if forloop.first %}style="border-color: #00d4ff;"{% endif %}>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="no-images">
+                            🖨️<br>
+                            <span style="font-size: 24px;">Добавьте фото товара в админке</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="product-info">
+                    <h1 class="product-title">{{ product.name }}</h1>
+                    <div class="product-price">{{ product.price|floatformat:0|intcomma }}₽</div>
+                    
+                    {% if product.old_price %}
+                    <div style="color: #ff6b6b; text-decoration: line-through; font-size: 28px; margin-bottom: 10px;">
+                        {{ product.old_price|floatformat:0|intcomma }}₽
+                    </div>
+                    {% endif %}
+
+                    <button class="add-to-cart-big add-to-cart-btn"
+                            data-product-id="{{ product.id }}"
+                            data-product-name="{{ product.name }}"
+                            data-product-price="{{ product.price }}">
+                        🛒 В КОРЗИНУ
+                    </button>
+
+                    {% if product.short_desc %}
+                    <div class="product-short-desc-short">
+                        <strong>📝 Краткое описание:</strong> {{ product.short_desc }}
+                    </div>
+                    {% endif %}
+
+                    {% if product.full_desc %}
+                    <div class="product-short-desc">
+                        {{ product.full_desc|linebreaks }}
+                    </div>
+                    {% else %}
+                    <div class="product-short-desc">
+                        <em>Описание появится после заполнения в админке</em>
+                    </div>
+                    {% endif %}
+
+                    <div style="display: flex; gap: 20px; margin-top: 30px; font-size: 16px; flex-wrap: wrap;">
+                        <p><strong>Категория:</strong> {{ product.category.name }}</p>
+                        {% if product.article %}
+                        <p><strong>Артикул:</strong> {{ product.article }}</p>
+                        {% endif %}
+                        <p><strong>В наличии:</strong> {{ product.stock|default:"∞" }} шт.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- JavaScript -->
+    <script>
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            //  Галерея
+            const mainImage = document.getElementById('mainImage');
+            const thumbnails = document.querySelectorAll('.thumbnail');
+            
+            thumbnails.forEach(thumb => {
+                thumb.addEventListener('click', function() {
+                    const fullUrl = this.dataset.full;
+                    if (mainImage && fullUrl) {
+                        mainImage.src = fullUrl;
+                        thumbnails.forEach(t => t.style.borderColor = 'transparent');
+                        this.style.borderColor = '#00d4ff';
+                    }
+                });
+            });
+
+            // Корзина
+            document.querySelector('.add-to-cart-btn')?.addEventListener('click', async function() {
+                const productId = this.dataset.productId;
+                const btn = this;
+                const originalText = btn.innerHTML;
+                
+                btn.innerHTML = '✅ Добавлено!';
+                btn.style.background = 'linear-gradient(45deg, #ffc107, #ff8e8e)';
+                btn.disabled = true;
+
+                try {
+                    const response = await fetch(`/cart/add/${productId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRFToken': getCookie('csrftoken'),
+                        },
+                        body: 'quantity=1'
+                    });
+                    
+                    const data = await response.json();
+                    if (data.status === 'success') {
+                        const cartCount = document.querySelector('.cart-count');
+                        if (cartCount) cartCount.textContent = data.cart_count;
+                        
+                        setTimeout(() => {
+                            btn.innerHTML = originalText;
+                            btn.style.background = '';
+                            btn.disabled = false;
+                        }, 1500);
+                    }
+                } catch (error) {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '';
+                    btn.disabled = false;
+                    alert('Ошибка добавления');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
