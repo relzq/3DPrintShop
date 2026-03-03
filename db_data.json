@@ -1,0 +1,9 @@
+[
+{
+  "model": "store.product",
+  "pk": 1,
+  "fields": {
+    "category": 1,
+    "name": "Creality Ender 3 V2",
+    "article": "CR-ENDER3-V2",
+    "short_desc": 
